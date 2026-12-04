@@ -1,0 +1,282 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seat Selection | SeatSecure</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            background: #f0f4fa;
+            color: #172b4d;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 30px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px #0001;
+        }
+
+        h1, .subtitle {
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #718096;
+        }
+
+        .screen {
+            background: #dce8f7;
+            padding: 12px;
+            text-align: center;
+            margin: 30px 0;
+            border-radius: 8px;
+            letter-spacing: 4px;
+        }
+
+        .details {
+            background: #f5f8fc;
+            padding: 18px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ccd5e0;
+            border-radius: 7px;
+            font-size: 16px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 15px;
+            border: none;
+            border-radius: 7px;
+            background: #1769c2;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+
+        #message {
+            text-align: center;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        .success {
+            color: green;
+        }
+
+        .error {
+            color: red;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>SeatSecure</h1>
+    <p class="subtitle">Select your seats and confirm your booking</p>
+
+    <div class="screen">SCREEN THIS WAY</div>
+
+    <div class="details">
+        <p><strong>Event:</strong> <span id="eventName">Loading...</span></p>
+        <p><strong>Total Seats:</strong> <span id="totalSeats">-</span></p>
+        <p><strong>Booked Seats:</strong> <span id="bookedSeats">-</span></p>
+        <p><strong>Held Seats:</strong> <span id="heldSeats">-</span></p>
+        <p><strong>Available Seats:</strong> <span id="availableSeats">-</span></p>
+    </div>
+
+    <label for="seatCount">Number of seats</label>
+    <input type="number" id="seatCount" min="1" value="1">
+
+    <button id="holdButton" onclick="holdSeats()">
+        Hold Seats
+    </button>
+
+    <button id="confirmButton" onclick="confirmBooking()" disabled>
+        Confirm Booking
+    </button>
+
+    <p id="message"></p>
+
+</div>
+
+<script>
+    const params = new URLSearchParams(window.location.search);
+    const eventId = params.get("event_id");
+
+    let currentHoldId = null;
+
+    const message = document.getElementById("message");
+    const seatCount = document.getElementById("seatCount");
+
+    function showMessage(text, type) {
+        message.textContent = text;
+        message.className = type;
+    }
+
+    async function loadAvailability() {
+        if (!eventId || !/^\d+$/.test(eventId)) {
+            showMessage("Invalid event ID.", "error");
+            return;
+        }
+
+        try {
+            const response = await fetch(
+                `/events/${eventId}/availability`
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Could not load availability.");
+            }
+
+            document.getElementById("eventName").textContent =
+                data.event_name;
+
+            document.getElementById("totalSeats").textContent =
+                data.total_seats;
+
+            document.getElementById("bookedSeats").textContent =
+                data.booked_seats;
+
+            document.getElementById("heldSeats").textContent =
+                data.held_seats;
+
+            document.getElementById("availableSeats").textContent =
+                data.available_seats;
+
+            seatCount.max = data.available_seats;
+
+            if (data.available_seats < 1) {
+                document.getElementById("holdButton").disabled = true;
+                showMessage("Sorry! No seats are currently available.", "error");
+            }
+
+        } catch (error) {
+            showMessage(error.message, "error");
+        }
+    }
+
+    async function holdSeats() {
+        const seats = Number(seatCount.value);
+
+        if (!Number.isInteger(seats) || seats < 1) {
+            showMessage("Enter a valid number of seats.", "error");
+            return;
+        }
+
+        const button = document.getElementById("holdButton");
+        button.disabled = true;
+
+        try {
+            const response = await fetch(`/events/${eventId}/hold`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ seats: seats })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Unable to hold seats.");
+            }
+
+            currentHoldId = data.hold_id;
+
+            document.getElementById("confirmButton").disabled = false;
+
+            showMessage(
+                "Seats held successfully! Please confirm your booking.",
+                "success"
+            );
+
+            await loadAvailability();
+
+        } catch (error) {
+            showMessage(error.message, "error");
+        } finally {
+            button.disabled = false;
+        }
+    }
+
+    async function confirmBooking() {
+        if (!currentHoldId) {
+            showMessage("Please hold seats first.", "error");
+            return;
+        }
+
+        const button = document.getElementById("confirmButton");
+        button.disabled = true;
+
+        try {
+            const response = await fetch(
+                `/holds/${currentHoldId}/confirm`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Idempotency-Key": crypto.randomUUID()
+                    }
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Booking confirmation failed.");
+            }
+
+            currentHoldId = null;
+
+            showMessage(
+                `Booking confirmed! Booking ID: ${data.booking_id}`,
+                "success"
+            );
+
+            document.getElementById("holdButton").disabled = true;
+
+        } catch (error) {
+            showMessage(error.message, "error");
+            button.disabled = false;
+        }
+    }
+
+    loadAvailability();
+</script>
+
+</body>
+</html>

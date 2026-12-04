@@ -1,0 +1,226 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | SeatSecure</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body class="auth-page">
+
+<nav class="auth-navbar">
+    <a href="/" class="brand">
+        <span class="brand-icon">S</span>
+        <span>Seat<span class="brand-highlight">Secure</span></span>
+    </a>
+    <a href="/" class="back-home">← Back to home</a>
+</nav>
+
+<main class="auth-container">
+
+    <section class="auth-visual">
+        <div class="visual-glow glow-one"></div>
+        <div class="visual-glow glow-two"></div>
+
+        <div class="visual-content">
+            <span class="auth-eyebrow"><span class="online-dot"></span> YOUR EXPERIENCE STARTS HERE</span>
+
+            <h1>Every great moment begins with a <span class="gradient-text">reservation.</span></h1>
+
+            <p>Discover exciting events, secure your seats and make memories that last.</p>
+
+            <div class="visual-ticket">
+                <div class="ticket-top">
+                    <span class="ticket-logo">S</span>
+                    <span class="ticket-status">● SEATSECURE PASS</span>
+                </div>
+
+                <div class="ticket-middle">
+                    <span>YOUR NEXT ADVENTURE</span>
+                    <h2>Make moments<br>matter.</h2>
+                </div>
+
+                <div class="ticket-bottom">
+                    <div>
+                        <small>DISCOVER</small>
+                        <strong>New events</strong>
+                    </div>
+                    <div>
+                        <small>RESERVE</small>
+                        <strong>Your seats</strong>
+                    </div>
+                    <span class="ticket-star">✦</span>
+                </div>
+            </div>
+
+            <div class="visual-features">
+                <span>✓ Easy reservations</span>
+                <span>✓ Secure booking</span>
+                <span>✓ Smart waitlist</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="auth-form-section">
+        <div class="login-card">
+
+            <div class="login-heading">
+                <span class="login-icon">✦</span>
+                <span class="section-eyebrow">WELCOME BACK</span>
+                <h2>Sign in to your account</h2>
+                <p>Enter your details to continue your experience.</p>
+            </div>
+
+            <form id="loginForm">
+
+                <div class="auth-field">
+                    <label for="email">Email address</label>
+                    <div class="input-wrapper">
+                        <span class="field-icon">✉</span>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="you@example.com"
+                            autocomplete="email"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div class="auth-field">
+                    <div class="password-label">
+                        <label for="password">Password</label>
+                    </div>
+
+                    <div class="input-wrapper">
+                        <span class="field-icon">♙</span>
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required
+                        >
+                        <button type="button" id="togglePassword" class="password-toggle">
+                            Show
+                        </button>
+                    </div>
+                </div>
+
+                <div class="login-options">
+                    <label class="remember-option">
+                        <input type="checkbox" id="rememberMe">
+                        <span>Remember me</span>
+                    </label>
+                    <a href="#" id="forgotLink" class="forgot-link">Forgot password?</a>
+                </div>
+
+                <div id="loginMessage" class="auth-message" role="alert"></div>
+
+                <button type="submit" class="login-submit" id="loginButton">
+                    <span id="buttonText">Sign in securely</span>
+                    <span>→</span>
+                </button>
+
+            </form>
+
+            <div class="auth-divider"><span>SECURE ACCESS</span></div>
+
+            <div class="security-note">
+                <span>♢</span>
+                <p>Your account and booking information are protected by SeatSecure.</p>
+            </div>
+
+            <p class="register-prompt">
+                Don't have an account?
+                <a href="/register-page">Create an account</a>
+            </p>
+
+        </div>
+    </section>
+
+</main>
+
+<script>
+const loginForm = document.getElementById("loginForm");
+const loginButton = document.getElementById("loginButton");
+const buttonText = document.getElementById("buttonText");
+const loginMessage = document.getElementById("loginMessage");
+const passwordInput = document.getElementById("password");
+const togglePassword = document.getElementById("togglePassword");
+
+// Show or hide password
+togglePassword.addEventListener("click", () => {
+    const isPassword = passwordInput.type === "password";
+
+    passwordInput.type = isPassword ? "text" : "password";
+    togglePassword.textContent = isPassword ? "Hide" : "Show";
+});
+
+// Display messages
+function displayMessage(message, type) {
+    loginMessage.textContent = message;
+    loginMessage.className = "auth-message " + type;
+}
+
+// Login using existing Flask API
+loginForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const email = document.getElementById("email").value.trim();
+    const password = passwordInput.value;
+
+    loginButton.disabled = true;
+    buttonText.textContent = "Signing you in...";
+    loginMessage.className = "auth-message";
+
+    try {
+        const response = await fetch("/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            credentials: "same-origin",
+            body: JSON.stringify({ email, password })
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            throw new Error(data.error || "Invalid email or password.");
+        }
+
+        displayMessage("Login successful! Redirecting...", "success");
+
+        setTimeout(() => {
+            window.location.href = "/events-page";
+        }, 700);
+
+    } catch (error) {
+        displayMessage(error.message, "error");
+    } finally {
+        loginButton.disabled = false;
+        buttonText.textContent = "Sign in securely";
+    }
+});
+
+// Forgot password is not yet implemented in the backend
+document.getElementById("forgotLink").addEventListener("click", (event) => {
+    event.preventDefault();
+    displayMessage(
+        "Password recovery is not available yet. Please contact your administrator.",
+        "info"
+    );
+});
+</script>
+
+</body>
+</html>

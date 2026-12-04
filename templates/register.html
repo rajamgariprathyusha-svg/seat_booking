@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account | SeatSecure</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="auth-page">
+
+    <header class="auth-navbar">
+        <a href="/" class="brand">
+            <span class="brand-icon">S</span>
+            <span>Seat<span class="brand-highlight">Secure</span></span>
+        </a>
+        <a href="/" class="back-home">← Back to Home</a>
+    </header>
+
+    <main class="auth-container">
+
+        <section class="auth-visual">
+            <div class="visual-glow glow-one"></div>
+            <div class="visual-glow glow-two"></div>
+
+            <div class="visual-content">
+                <div class="auth-eyebrow">
+                    <span class="online-dot"></span>
+                    JOIN SEATSECURE
+                </div>
+
+                <h1>Your next event.<br>
+                    Your perfect <span class="gradient-text">seat.</span>
+                </h1>
+
+                <p>
+                    Create your SeatSecure account and enjoy a simple,
+                    secure and convenient event booking experience.
+                </p>
+
+                <div class="visual-ticket">
+                    <div class="ticket-top">
+                        <div class="ticket-logo">S</div>
+                        <span class="ticket-status">YOUR ACCESS PASS</span>
+                    </div>
+
+                    <div class="ticket-middle">
+                        <span>WELCOME TO</span>
+                        <h2>SeatSecure</h2>
+                    </div>
+
+                    <div class="ticket-bottom">
+                        <div>
+                            <small>EXPERIENCE</small>
+                            <strong>Easy Booking</strong>
+                        </div>
+                        <div>
+                            <small>SECURITY</small>
+                            <strong>Protected Account</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="visual-features">
+                    <span>✓ Easy Registration</span>
+                    <span>✓ Secure Login</span>
+                    <span>✓ Simple Booking</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="auth-form-section">
+            <div class="login-card">
+
+                <div class="login-heading">
+                    <div class="login-icon">✦</div>
+                    <span class="section-eyebrow">GET STARTED</span>
+                    <h2>Create your account</h2>
+                    <p>Enter your details to join SeatSecure.</p>
+                </div>
+
+                <form id="registerForm">
+
+                    <div class="auth-field">
+                        <label for="full_name">Full Name</label>
+                        <div class="input-wrapper">
+                            <span class="field-icon">👤</span>
+                            <input type="text" id="full_name"
+                                   placeholder="Enter your full name"
+                                   autocomplete="name" required>
+                        </div>
+                    </div>
+
+                    <div class="auth-field">
+                        <label for="username">Username</label>
+                        <div class="input-wrapper">
+                            <span class="field-icon">@</span>
+                            <input type="text" id="username"
+                                   placeholder="Choose a username"
+                                   autocomplete="username" required>
+                        </div>
+                    </div>
+
+                    <div class="auth-field">
+                        <label for="email">Email Address</label>
+                        <div class="input-wrapper">
+                            <span class="field-icon">✉</span>
+                            <input type="email" id="email"
+                                   placeholder="Enter your email"
+                                   autocomplete="email" required>
+                        </div>
+                    </div>
+
+                    <div class="auth-field">
+                        <label for="password">Password</label>
+                        <div class="input-wrapper">
+                            <span class="field-icon">🔒</span>
+                            <input type="password" id="password"
+                                   placeholder="Minimum 8 characters"
+                                   minlength="8"
+                                   autocomplete="new-password" required>
+                            <button type="button" class="password-toggle"
+                                    id="togglePassword">Show</button>
+                        </div>
+                    </div>
+
+                    <div id="message" class="auth-message" role="alert"></div>
+
+                    <button type="submit" class="login-submit" id="registerButton">
+                        <span>Create Account</span>
+                        <span>→</span>
+                    </button>
+
+                </form>
+
+                <p class="register-prompt">
+                    Already have an account?
+                    <a href="/login-page">Sign in</a>
+                </p>
+
+                <div class="security-note">
+                    <span>🛡</span>
+                    <p>Your account details are protected by SeatSecure authentication.</p>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

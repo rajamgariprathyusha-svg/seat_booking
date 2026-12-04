@@ -1,24 +1,48 @@
-# AI Prompts and Development Log
+# AI Usage and Prompt Log – SeatSecure
 
-## Entry 1 – 01 December 2026
+## Project
+SeatSecure – Smart Event Seat Booking System with FairQueue
 
-### What I asked
-I asked AI to help me choose a suitable
-technology stack and plan the project structure.
+## AI Tools Used
+- ChatGPT
 
-### What AI suggested
-Python Flask, PostgreSQL, SQLAlchemy,
-HTML, CSS and JavaScript.
+## Development Log
 
-### My verification
-I selected Flask because I am familiar with
-Python and have previous Flask project experience.
+### 1. Flask Backend
+**Task:** Build registration, login, event, booking and waitlist functionality.
 
-I selected PostgreSQL because the project requires
-database-level concurrency protection.
+**AI assistance:** Used AI to understand Flask routes, SQLAlchemy models and service-layer logic.
 
-### Changes made
-Created the initial project structure.
+**My verification:** Ran the application and tested the features using multiple user accounts.
 
-### Commit
-Initial project setup.
+### 2. Seat Booking
+**Task:** Implement temporary seat holds and booking confirmation.
+
+**AI assistance:** Used AI to understand seat availability, hold expiry and confirmation logic.
+
+**My verification:** Tested holding seats and confirming bookings.
+
+### 3. Idempotency
+**Task:** Prevent duplicate bookings when confirmation requests are retried.
+
+**AI assistance:** Used AI to review the confirmation workflow.
+
+**My verification:** [Add the actual retry test result.]
+
+### 4. FairQueue
+**Task:** Automatically promote waiting users when a booking is cancelled.
+
+**AI assistance:** Used AI to develop and debug waitlist promotion, acceptance and decline logic.
+
+**My verification:** Tested cancellation, automatic promotion, accepting offers and declining offers.
+
+### 5. Debugging and Corrections
+**Issues encountered:** Registration issues, route errors, database errors and waitlist offer expiry issues.
+
+**Corrections:** Reviewed the code, corrected errors and retested the affected features.
+
+## Final Verification
+Document the results of concurrency testing, ownership checks, hold expiry and idempotency testing here.
+
+## My Contribution
+I worked on the project implementation, reviewed AI-generated suggestions, corrected errors, and tested the application workflows.
